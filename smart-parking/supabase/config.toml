@@ -1,0 +1,2 @@
+[functions.parking-api]
+verify_jwt = false

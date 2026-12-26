@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hikari Parking</title>
+<style>
+:root{--p:#116B50;--p2:#0C5944;--bg:#F8FAF9;--card:#fff;--alt:#F0F4F2;--bd:#DFE7E2;--tx:#16241F;--tx2:#52645B;--ok:#167755;--oks:#DCF2E6;--dg:#A44339;--dgs:#F8E5E2;--wn:#815817;--occ:#334355;--occs:#E7ECF1}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx);background:radial-gradient(900px 500px at 100% 0,#E4F2E9,transparent 60%),var(--bg);min-height:100vh}
+button,input{font:inherit}h1{font-size:40px;line-height:1.1;margin:0 0 6px}h2{font-size:20px;margin:0 0 8px}p{margin:6px 0;color:var(--tx2)}
+.shell{display:flex;min-height:100vh}.side{width:250px;padding:24px 16px;background:#fff;border-right:1px solid var(--bd);display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{font-weight:800;font-size:20px;color:var(--p);padding:0 12px 18px}.brand small{display:block;font-size:11px;letter-spacing:.08em;color:var(--tx2)}
+.nav{border:0;background:none;text-align:left;padding:13px 16px;border-radius:28px;font-weight:700;cursor:pointer;color:var(--tx)}.nav.on{background:#E9F0ED;color:var(--p)}.nav:hover{background:var(--alt)}
+.main{flex:1;padding:36px 48px;max-width:1040px;width:100%;margin:0 auto}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--p);text-transform:uppercase}
+.card{background:var(--card);border-radius:20px;padding:22px;box-shadow:0 6px 24px rgba(23,56,39,.08);margin-top:18px}.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+.btn{border:0;border-radius:28px;padding:14px 22px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--p),var(--p2));margin-top:12px;width:100%}.btn:disabled{opacity:.5;cursor:default}.btn.sec{background:#fff;color:var(--p);border:2px solid var(--p)}
+.link{background:none;border:0;color:var(--dg);font-weight:800;cursor:pointer;padding:12px;width:100%;margin-top:8px}.link.g{color:var(--p)}
+input{max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;width:100%;padding:13px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--alt);margin-top:6px}label{display:block;margin-top:12px;font-weight:700;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.spot{border:1px solid var(--bd);border-radius:14px;min-height:96px;background:var(--alt);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--tx2)}
+.spot b{font-size:24px}.spot small{font-weight:700;font-size:12px}.spot.av{background:var(--oks);color:var(--ok)}.spot.rs{background:#F8EBCF;color:var(--wn)}.spot.oc{background:var(--occs);color:var(--occ)}.spot.on{outline:3px solid var(--p)}.spot.dis{cursor:default;opacity:.6}
+.parking-map{margin-top:14px;padding:16px;border:1px solid var(--bd);border-radius:16px;background:linear-gradient(180deg,#F4F8F5,#fff)}
+.map-gate{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto 16px;padding:9px 14px;max-width:230px;border:2px dashed var(--p);border-radius:12px;color:var(--p);font-weight:800}
+.map-road{height:12px;margin:0 8px 14px;border-radius:20px;background:repeating-linear-gradient(90deg,#D7DFDA 0 22px,#fff 22px 34px)}
+.map-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.map-slot{min-height:82px;border:2px solid var(--bd);border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--alt);color:var(--tx2);font-weight:800}
+.map-slot b{font-size:23px}.map-slot small{font-size:11px}
+.map-slot.av{background:var(--oks);border-color:#B8E2CB;color:var(--ok)}
+.map-slot.rs{background:#FFF3D7;border-color:#E8D29B;color:var(--wn)}
+.map-slot.oc{background:var(--occs);border-color:#CBD4DE;color:var(--occ)}
+.map-slot.active{outline:3px solid var(--p);outline-offset:2px}
+.map-caption{text-align:center;font-size:12px;color:var(--tx2);margin-top:12px}
+
+.msg{border-radius:14px;padding:13px 16px;margin-top:14px;font-weight:700}.err{background:var(--dgs);color:var(--dg)}.okm{background:var(--oks);color:var(--ok)}
+.item{border-bottom:1px solid var(--bd);padding:12px 0}.item:last-child{border:0}.pill{display:inline-block;padding:2px 10px;border-radius:20px;background:var(--alt);font-size:12px;font-weight:800}
+.pin{display:flex;align-items:center;justify-content:space-between;background:var(--oks);border-radius:12px;padding:14px;margin-top:12px;font-size:24px;font-weight:800;letter-spacing:5px}.pin button{border:0;background:none;color:var(--p);font-weight:800;cursor:pointer;letter-spacing:0;font-size:14px}
+#scanner{display:none;position:fixed;inset:0;background:rgba(12,25,19,.8);z-index:9;align-items:center;justify-content:center;flex-direction:column;gap:14px}#scanner video{width:min(480px,92vw);border-radius:16px;background:#000}
+#coBox{display:none;position:fixed;inset:0;background:rgba(12,25,19,.6);z-index:10;align-items:center;justify-content:center;padding:20px}#coBox .card{width:100%;max-width:380px;margin:0;text-align:center}.warn{background:#FFF3D7;color:var(--wn);border-radius:14px;padding:13px 16px;margin-top:12px;font-weight:700}
+.auth{max-width:420px;margin:8vh auto;padding:0 18px}
+@media(max-width:800px){.shell{flex-direction:column}.side{width:100%;height:auto;position:fixed;top:auto;bottom:0;left:0;right:0;flex-direction:row;padding:8px 8px max(8px,env(safe-area-inset-bottom));z-index:5;border:0;border-top:1px solid var(--bd)}.brand{display:none}.nav{flex:1;text-align:center;padding:10px 4px;font-size:13px}.main{padding:max(22px,env(safe-area-inset-top)) 16px 110px}h1{font-size:32px}}
+</style></head><body><div id="app"></div>
+<div id="coBox" role="alertdialog" aria-modal="true" aria-labelledby="coTitle" aria-describedby="coDesc"><div class="card"><h2 id="coTitle">Bạn có chắc chắn muốn check-out?</h2><div class="warn" id="coDesc">⚠️ Hãy chắc chắn bạn đang đứng tại cổng rồi mới check-out.</div><p>Số tiền cần thanh toán</p><div id="coFee" style="font-size:28px;font-weight:800;color:var(--p)"></div><button class="btn" data-act="coYes">Thanh toán mô phỏng &amp; check-out</button><button class="btn sec" data-act="coNo">Quay lại</button></div></div>
+<div id="scanner"><video id="vid" playsinline muted></video><button class="btn sec" style="width:auto" data-act="stopScan">Đóng camera</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+const SB_URL='https://YOUR_PROJECT_REF.supabase.co',SB_KEY='YOUR_ANON_KEY',API=SB_URL+'/functions/v1/parking-api';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const LAB=['A1','A2','A3','B1','B2','B3'],lab=n=>LAB[n-1]||('Ô '+n),$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d?new Date(d).toLocaleString('vi-VN',{hour12:false,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const loc=d=>{const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
+let GATE='';try{GATE=(new URLSearchParams(location.search).get('gate')||sessionStorage.getItem('hikari-gate')||'').trim().toUpperCase();if(GATE)sessionStorage.setItem('hikari-gate',GATE)}catch(e){}
+const S={gate:GATE,guestForm:false,showLogin:false,autoTried:false,role:'',adm:null,user:null,tab:'parking',status:null,err:'',note:'',busy:false,gatePass:'',reqId:'',book:null,pick:false,chosen:null,hist:null,prof:null,showPin:true,authMode:'in',savedPin:'',bookingHold:null};
+async function api(path,body){const{data}=await sb.auth.getSession();const tk=data.session&&data.session.access_token;if(!tk)throw new Error('Phiên đăng nhập hết hạn. Hãy đăng nhập lại.');
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+ try{const r=await fetch(API+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:body?JSON.stringify(body):undefined,signal:c.signal});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Backend không xử lý được yêu cầu.');return j}
+ catch(e){if(e.name==='AbortError')throw new Error('Máy chủ phản hồi chậm. Vui lòng thử lại.');throw e}finally{clearTimeout(t)}}
+const isGuest=()=>!!(S.user&&/@guest\.hikari\.local$/.test(S.user.email||''));
+const clr=()=>{S.err='';S.note=''};
+const spots=()=>(S.status&&S.status.spots)||[];
+const spotOf=n=>spots().find(x=>+x.spot_number===n)||{};
+const taken48=n=>((spotOf(n).bookings)||[]).filter(x=>new Date(x.end)>new Date()&&new Date(x.start)<new Date(Date.now()+172800000)).sort((a,b)=>new Date(a.start)-new Date(b.start));
+const takenHtml=n=>{const t=taken48(n);return`<div class="msg" style="background:var(--alt);color:var(--tx)"><b>Ô ${lab(n)} đã có người đặt trong 48 giờ tới:</b>`+(t.length?'<br>'+t.map(x=>'• '+fmt(x.start)+' → '+fmt(x.end)).join('<br>'):'<br>Chưa có ai đặt. Bạn có thể chọn bất kỳ khung giờ nào.')+'</div>'};
+const ovl=(n,a,b)=>((spotOf(n).bookings)||[]).find(x=>new Date(x.start)<b&&new Date(x.end)>a);
+function derive(){const st=S.status||{},r=st.active_reservation,s=st.active_session,ss=s&&s.status;
+ const has=!!(r&&['reserved','overtime'].includes(r.status)),info=r||(s&&s.reservation_info)||s||{};
+ const stage=!has&&!s?'NONE':ss==='LOCATION_CONFIRMED'?'CHECKOUT':(ss==='CHECKED_IN'||ss==='ENTRY_NOT_CONFIRMED')?'PARK':S.gatePass?'PIN':'GATE';
+ return{r,s,stage,spot:(s&&s.spot_number)||info.spot_number,info}}
+/* Backend chỉ xác nhận đặt chỗ qua /booking/pay (mô phỏng): gọi ngay, người dùng trả tiền lúc check-out. */
+async function confirmHold(){const id=S.bookingHold&&(S.bookingHold.hold_id||S.bookingHold.id);if(!id)throw new Error('Không tìm thấy mã giữ chỗ.');await api('/booking/pay',{hold_id:id});S.bookingHold=null;S.tab='qr';S.note='Đặt chỗ thành công! Bạn sẽ thanh toán khi check-out. Hãy quét QR tại cổng khi đến bãi.';await refresh()}
+function feeText(){const i=derive().info,h=Math.ceil((new Date(i.expected_pickup_at||i.expires_at)-new Date(i.expected_arrival_at))/3600000);return h>0?(h*50000).toLocaleString('vi-VN')+' ₫':'Chưa xác định'}
+async function run(fn){S.busy=true;clr();render();try{await fn()}catch(e){S.err=e.message||'Có lỗi xảy ra.'}S.busy=false;render()}
+async function refresh(){const r=await api('/status');S.status=r;
+ // Khôi phục hold đang chờ thanh toán sau refresh/reload; không để hold ẩn gây ACTIVE_RESERVATION_EXISTS.
+ if(r.active_booking_hold)S.bookingHold=r.active_booking_hold;
+ else if(S.bookingHold&&new Date(S.bookingHold.expires_at).getTime()<=Date.now())S.bookingHold=null;
+ if(!r.active_reservation&&!r.active_session){S.gatePass='';S.autoTried=false}
+ else if(S.gate&&!S.gatePass&&!S.autoTried&&derive().stage==='GATE'){S.autoTried=true;setTimeout(()=>A._gate(S.gate),0)}
+ return r}
+
+/* ---------- Views ---------- */
+const msgs=()=>(S.err?`<div class="msg err">${esc(S.err)}</div>`:'')+(S.note?`<div class="msg okm">${esc(S.note)}</div>`:'');
+const alerts=()=>((S.status&&S.status.alerts)||[]).map(a=>`<div class="msg err">${esc(a)}</div>`).join('');
+function vAuth(){const up=S.authMode==='up';return`<div class="auth"><div class="eyebrow">Bãi đỗ thông minh</div><h1>${up?'Tạo tài khoản':'Đăng nhập'}</h1>
+ <div class="card">${up?`<label>Họ tên</label><input id="aName" autocomplete="name">`:''}<label>${up?'Email':'Email hoặc tên đăng nhập'}</label><input id="aMail" ${up?'type="email"':''} autocomplete="username"><label>Mật khẩu</label><input id="aPass" type="password" autocomplete="${up?'new-password':'current-password'}">
+ ${msgs()}<button class="btn" data-act="${up?'signup':'login'}" ${S.busy?'disabled':''}>${S.busy?'Đang xử lý...':up?'Đăng ký':'Đăng nhập'}</button>
+ <button class="link g" data-act="authMode" data-arg="${up?'in':'up'}">${up?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký'}</button>${S.gate?'<button class="link g" data-act="guestHome">Tôi là khách vãng lai</button>':''}</div></div>`}
+const guestHead=()=>`<div class="auth"><div class="eyebrow">Hướng dẫn vào / ra bãi</div><h1>Quét QR</h1>`;
+function vGuestLanding(){return guestHead()+`<div class="card" style="text-align:center"><h2>Quý khách chưa có đặt chỗ</h2><p>Đã có tài khoản: vào mục Đặt chỗ (cần đăng nhập). Chưa có: bấm "Đặt xe ngay", không cần tải ứng dụng.</p>
+ <button class="btn" data-act="guestLogin">Đi đến mục Đặt chỗ</button><button class="btn sec" data-act="guestOpen">Đặt xe ngay</button></div></div>`}
+function vGuestForm(){return guestHead().replace('Quét QR','Thông tin xe')+`<div class="card"><p>Mã PIN này dùng để mở barie khi vào và ra. Thông tin được lưu tạm trên điện thoại này.</p>
+ <label>Họ tên (không bắt buộc)</label><input id="gName" autocomplete="name"><label>Số điện thoại</label><input id="gPhone" type="tel" inputmode="tel" autocomplete="tel"><label>Biển số xe</label><input id="gPlate" autocapitalize="characters">
+ <div class="row"><div><label>Mã PIN (4–8 số)</label><input id="gPin" type="password" inputmode="numeric" maxlength="8"></div><div><label>Nhập lại PIN</label><input id="gPin2" type="password" inputmode="numeric" maxlength="8"></div></div>${msgs()}
+ <button class="btn" data-act="guestGo" ${S.busy?'disabled':''}>${S.busy?'Đang xử lý...':'Tiếp tục chọn chỗ'}</button><button class="link g" data-act="guestBack">Quay lại</button></div></div>`}
+function miniMap(active=0){
+ const state=n=>{const x=spotOf(n);return x.status==='available'?'av':x.status==='reserved'?'rs':x.status==='occupied'?'oc':''};
+ const label=n=>{const x=spotOf(n);return x.status==='available'?'Còn trống':x.status==='reserved'?'Đã đặt':x.status==='occupied'?'Có xe':'Đang cập nhật'};
+ return `<div class="parking-map"><div class="map-gate">⇧ CỔNG VÀO / BARIE</div><div class="map-road"></div><div class="map-slots">`+[1,2].map(n=>`<div class="map-slot ${state(n)} ${+active===n?'active':''}"><b>${lab(n)}</b><small>${label(n)}</small></div>`).join('')+`</div><div class="map-caption">Sơ đồ khu vực đỗ xe · Chỉ hỗ trợ ô A1 và A2</div></div>`;
+}
+function vParking(){const sp=spots(),b=S.book;let h=`<div class="eyebrow">Bãi đỗ hiện tại</div><h1>Chọn chỗ đỗ</h1><p>Chạm vào ô để đặt theo khung giờ.</p>${alerts()}${msgs()}`;
+ h+=`<div class="card"><h2>Sơ đồ chỗ đỗ</h2>${miniMap()}<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">`+[1,2].map(n=>{const s=spotOf(n),k=s.status,ok=s.bookable;
+  const cls=k==='available'?'av':k==='reserved'?'rs':k==='occupied'?'oc':'';
+  return`<button class="spot ${cls} ${b===n?'on':''} ${ok?'':'dis'}" ${ok?`data-act="openBook" data-arg="${n}"`:'disabled'}><b>${lab(n)}</b><small>${ok?(k==='available'?'Còn trống':k==='reserved'?'Đang giữ chỗ':k==='occupied'?'Có xe':'Chờ cảm biến')+' · đặt giờ':'Chưa mở đặt'}</small></button>`}).join('')+`</div></div>`;
+ if(b){const st=S.bk.start,en=S.bk.end,a=new Date(st),z=new Date(en),taken=spotOf(b).bookings||[],hit=a<z&&ovl(b,a,z);
+  h+=`<div class="card"><h2>Đặt ô ${lab(b)}</h2><div class="row"><div><label>Bắt đầu</label><input id="bkS" type="datetime-local" value="${esc(st)}" data-chg="bk"></div><div><label>Kết thúc</label><input id="bkE" type="datetime-local" value="${esc(en)}" data-chg="bk"></div></div>
+  ${takenHtml(b)}
+  ${hit?`<div class="msg err">Đã lấn sang thời gian người khác đặt (${fmt(hit.start)} → ${fmt(hit.end)}).</div>`:''}
+  <div class="msg" style="background:var(--oks);color:var(--tx)"><b>Phí dự kiến, trả khi check-out</b><div style="font-size:25px;font-weight:800;color:var(--p)">${(Math.max(1,Math.ceil((z-a)/3600000))*50000).toLocaleString('vi-VN')} ₫</div><small>50.000 ₫/giờ · làm tròn lên mỗi giờ</small></div>
+  <button class="btn" data-act="doBook" ${S.busy||hit?'disabled':''}>${S.busy?'Đang giữ chỗ...':'Đặt chỗ'}</button><button class="link g" data-act="closeBook">Đóng</button></div>`}
+ if(S.bookingHold){const q=S.bookingHold,remain=Math.max(0,Math.ceil((new Date(q.expires_at)-Date.now())/1000)),hh=Math.floor(remain/60),mm=remain%60;
+  h+=`<div class="card" style="border:2px solid var(--p)"><div class="eyebrow">BƯỚC 2 · XÁC NHẬN</div><h2>Hoá đơn đặt chỗ ${lab(+q.spot_number)}</h2>
+  <div class="item"><span>Thời gian gửi xe</span><b>${fmt(q.start_at||q.start_time||q.start)} → ${fmt(q.end_at||q.end_time||q.end)}</b></div>
+  <div class="item"><span>Thời lượng tính phí</span><b>${q.duration_hours||Math.max(1,Math.ceil((new Date(q.end_at||q.end)-new Date(q.start_at||q.start))/3600000))} giờ</b></div>
+  <div class="item"><span>Đơn giá</span><b>50.000 ₫ / giờ</b></div>
+  <div class="item"><span>Trả khi check-out</span><b style="font-size:25px;color:var(--p)">${Number(q.amount_vnd||0).toLocaleString('vi-VN')} ₫</b></div>
+  <div class="msg" style="background:var(--alt);color:var(--tx)">Ô ${lab(+q.spot_number)} đang được giữ riêng cho khung giờ này. Hãy xác nhận trong <b>${hh}:${String(mm).padStart(2,'0')}</b> phút. Hết hạn, giữ chỗ sẽ tự được giải phóng.</div>
+  <button class="btn" data-act="payHold" ${S.busy||remain<=0?'disabled':''}>${S.busy?'Đang xử lý...':'Xác nhận đặt chỗ'}</button>
+  </div>`}
+ return h}
+function vQR(){const d=derive(),{r,s,stage,spot,info}=d;let h=`<div class="eyebrow">Hướng dẫn vào / ra bãi</div><h1>Quét QR</h1>${alerts()}${msgs()}`;
+ if(stage==='NONE'){
+  if(S.pick){const end=new Date(S.wEnd),hit=S.chosen&&end>new Date()&&ovl(S.chosen,new Date(),end);
+   return h+`<div class="card"><h2>Chọn ô đỗ còn trống</h2>${miniMap(S.chosen)}<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">`+[1,2].map(n=>{const s=spotOf(n),free=s.bookable&&s.status==='available';
+    return`<button class="spot ${free?'av':''} ${S.chosen===n&&free?'on':''} ${free?'':'dis'}" ${free?`data-act="wPick" data-arg="${n}"`:'disabled'}><b>${lab(n)}</b><small>${free?(S.chosen===n?'Đã chọn':'Còn trống'):'Không khả dụng'}</small></button>`}).join('')+`</div>
+    ${S.chosen?takenHtml(S.chosen):''}<label>Đỗ từ bây giờ đến</label><input id="wEnd" type="datetime-local" value="${esc(S.wEnd)}" data-chg="w">
+    ${hit?`<div class="msg err">Đã lấn sang thời gian người khác đặt (${fmt(hit.start)} → ${fmt(hit.end)}).</div>`:''}
+    <button class="btn" data-act="wStart" ${S.busy||!S.chosen||hit?'disabled':''}>${S.busy?'Đang tạo...':'Bắt đầu đỗ xe'}</button><button class="link g" data-act="wClose">Quay lại</button></div>`}
+  return h+`<div class="card" style="text-align:center"><h2>Quý khách chưa có đặt chỗ</h2><p>${isGuest()||S.gate?'Bấm "Đặt xe ngay" để chọn ô trống và vào bãi.':'Chọn ô trống và đặt giờ trước, hoặc bấm "Tôi đang đến" nếu bạn đã ở bãi.'}</p>
+   ${isGuest()?'':'<button class="btn" data-act="tab" data-arg="parking">Đi đến mục Đặt chỗ</button>'}<button class="btn ${isGuest()?'':'sec'}" data-act="wOpen">${S.gate||isGuest()?'Đặt xe ngay':'Tôi đang đến'}</button></div>`}
+ const title={GATE:'B1 · Xác nhận tại cổng',PIN:'B2 · Mở barie',PARK:'B3 · Xác nhận ô đỗ',CHECKOUT:'B4 · CHECK-OUT'}[stage];
+ const desc={GATE:'Quét mã QR dán tại cổng để xác định vị trí, sau đó nhập PIN để mở barie.',PIN:'Đã xác nhận đúng cổng. Nhập mã PIN để mở barie.',PARK:'Đi đến ô đã đặt và quét QR tại đúng ô đó.',CHECKOUT:'Nhập mã PIN tại cổng ra để CHECK-OUT sau khi lấy xe.'}[stage];
+ h+=`<div class="card"><div class="eyebrow">${title}</div><h2>${spot?'Chỗ đã đặt: '+lab(+spot):'Phiên đỗ đang hoạt động'}</h2><p>${desc}</p>
+  ${stage==='PARK'?miniMap(+spot):''}
+  ${info.expected_arrival_at?`<p>Khung giờ: ${fmt(info.expected_arrival_at)} → ${fmt(info.expires_at||info.expected_pickup_at)}</p>`:''}`;
+ const scan=(mode,txt)=>`<button class="btn" data-act="scan" data-arg="${mode}" ${S.busy?'disabled':''}>${txt}</button><label>Không quét được? Nhập mã QR thủ công</label><input id="qrIn" placeholder="Mã QR"><button class="btn sec" data-act="${mode==='gate'?'gateManual':'spotManual'}" ${S.busy?'disabled':''}>Xác nhận mã</button>`;
+ const pinIn=(act,txt)=>`${isGuest()&&S.savedPin?`<div class="pin"><span>${S.showPin?esc(S.savedPin):'••••'}</span><button data-act="togglePin">${S.showPin?'Ẩn':'Hiện'} PIN của bạn</button></div>`:''}<label>Mã PIN (4–8 số)</label><input id="pinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off" value="${isGuest()?esc(S.savedPin):''}"><button class="btn" data-act="${act}" ${S.busy?'disabled':''}>${S.busy?'Đang xử lý...':txt}</button>`;
+ h+=stage==='GATE'?scan('gate','Quét QR tại CỔNG VÀO'):stage==='PIN'?pinIn('openGate','Mở barie'):stage==='PARK'?scan('spot','Quét QR tại Ô ĐỖ'):pinIn('checkout','CHECK-OUT');
+ h+=`<button class="btn sec" data-act="report" ${S.busy?'disabled':''}>Báo sự cố vị trí đặt</button><button class="link" data-act="cancel" ${S.busy?'disabled':''}>Hủy đặt chỗ (mọi bước)</button></div>`;return h}
+function vHist(){const H=S.hist;let h=`<div class="eyebrow">Hoạt động</div><h1>Lịch sử</h1>${msgs()}`;if(!H)return h+'<p>Đang tải...</p>';
+ h+=`<div class="card"><h2>Lượt gửi xe</h2>`+(H.sessions.length?H.sessions.map(s=>`<div class="item"><b>${s.spot_number?lab(+s.spot_number):'Chưa xác nhận ô'}</b> <span class="pill">${esc(s.status)}</span><p>CHECK-IN: ${fmt(s.checkin_at)}${s.checkout_at?'<br>CHECK-OUT: '+fmt(s.checkout_at):''}</p></div>`).join(''):'<p>Chưa có lượt gửi xe.</p>')+`</div>`;
+ return h+`<div class="card"><h2>Đặt chỗ</h2>`+(H.reservations.length?H.reservations.map(r=>`<div class="item"><b>${lab(+r.spot_number)}</b> <span class="pill">${esc(r.status)}</span><p>${fmt(r.expected_arrival_at)} → ${fmt(r.expires_at||r.expected_pickup_at)}</p></div>`).join(''):'<p>Chưa có đặt chỗ.</p>')+`</div>`}
+function vAcc(){const p=(S.prof&&S.prof.profile)||{};return`<div class="eyebrow">Tài khoản</div><h1>${esc(p.display_name||(S.user&&S.user.email)||'')}</h1><p>${esc((S.user&&S.user.email)||'')}</p>${msgs()}
+ <div class="card"><h2>Mã PIN và thông tin xe</h2>${S.savedPin?`<div class="pin"><span>${S.showPin?esc(S.savedPin):'••••'}</span><button data-act="togglePin">${S.showPin?'Ẩn':'Hiện'}</button></div>`:`<p>${S.prof&&S.prof.pin_configured?'Đã có PIN nhưng không thể hiển thị lại. Hãy đặt lại để xem ở đây.':'Bạn chưa đặt mã PIN.'}</p>`}
+ <div class="row"><div><label>Biển số xe</label><input id="plate" value="${esc(p.license_plate||'')}"></div><div><label>Số điện thoại</label><input id="phone" value="${esc(p.phone||'')}"></div></div>
+ <div class="row"><div><label>PIN mới (4–8 số)</label><input id="pin1" type="password" inputmode="numeric" maxlength="8"></div><div><label>Nhập lại PIN</label><input id="pin2" type="password" inputmode="numeric" maxlength="8"></div></div>
+ <button class="btn" data-act="savePin" ${S.busy?'disabled':''}>Lưu PIN và thông tin</button></div>${isGuest()?'<p style="margin-top:20px">Bạn đang dùng tài khoản khách vãng lai, lưu tạm trên thiết bị này.</p>':'<button class="btn sec" style="margin-top:20px" data-act="logout">Đăng xuất</button>'}`}
+function vAdm(){const D=S.adm;let h=`<div class="eyebrow">Quản trị bãi đỗ</div><h1>Quản lý</h1>${msgs()}<button class="btn sec" style="width:auto" data-act="admLoad">Làm mới</button>`;if(!D)return h+'<p>Đang tải...</p>';
+ h+=`<div class="card"><h2>Xung đột cần xử lý</h2>`+(D.conflicts.length?D.conflicts.map(c=>`<div class="item"><b>${esc((c.conflict_type||'').replace(/_/g,' '))}</b> <span class="pill">${esc(c.status)}</span> ${c.spot_number?'· Ô '+lab(+c.spot_number):''}<p>${fmt(c.detected_at)}</p>
+  ${c.status==='OPEN'?`<button class="btn sec" style="width:auto" data-act="admAck" data-arg="${esc(c.id)}">Tiếp nhận</button>`:''}
+  <div class="row"><div><input id="rs-${esc(c.id)}" placeholder="Kết quả xử lý"></div><div><input id="rr-${esc(c.id)}" placeholder="Lý do (từ 5 ký tự)"></div></div><button class="btn" style="width:auto" data-act="admResolve" data-arg="${esc(c.id)}">Đã xử lý</button></div>`).join(''):'<p>Không có xung đột.</p>')+`</div>`;
+ return h+`<div class="card"><h2>Phiên đang hoạt động</h2>`+(D.sessions.length?D.sessions.map(x=>`<div class="item"><b>${esc((x.account&&(x.account.display_name||x.account.email))||x.user_id)}</b> <span class="pill">${esc(x.status)}</span> · ${x.spot_number?lab(+x.spot_number):'Chưa xác nhận ô'}<p>CHECK-IN: ${fmt(x.checkin_at)}${x.account&&x.account.license_plate?' · '+esc(x.account.license_plate):''}</p>
+  <div class="row"><div><input id="as-${esc(x.id)}" placeholder="Gán ô (1-6)" inputmode="numeric"></div><div><input id="ar-${esc(x.id)}" placeholder="Lý do ngoại lệ"></div></div><button class="btn sec" style="width:auto" data-act="admAssign" data-arg="${esc(x.id)}">Gán ô</button></div>`).join(''):'<p>Không có phiên nào.</p>')+`</div>`}
+function render(){const keep={};document.querySelectorAll('#app input[id]').forEach(i=>keep[i.id]=i.value);const fid=document.activeElement&&document.activeElement.id;
+ let h;if(!S.user)h=(S.gate&&!S.showLogin)?(S.guestForm?vGuestForm():vGuestLanding()):vAuth();else{const T=[['parking','Chỗ đỗ'],['qr','Quét QR'],['hist','Lịch sử'],['acc','Tài khoản']].filter(t=>!isGuest()||['qr','acc'].includes(t[0]));if(['manager','admin'].includes(S.role))T.push(['adm','Quản lý']);
+  h=`<div class="shell"><aside class="side"><div class="brand">Hikari Parking<small>BÃI ĐỖ THÔNG MINH</small></div>${T.map(t=>`<button class="nav ${S.tab===t[0]?'on':''}" data-act="tab" data-arg="${t[0]}">${t[1]}</button>`).join('')}</aside><main class="main">${{parking:vParking,qr:vQR,hist:vHist,acc:vAcc,adm:vAdm}[S.tab]()}</main></div>`}
+ $('app').innerHTML=h;for(const k in keep){const e=$(k);if(e)e.value=keep[k]}if(fid&&$(fid)){$(fid).focus()}}
+
+/* ---------- Actions ---------- */
+const A={
+ guestOpen(){clr();S.guestForm=true;render()},guestBack(){clr();S.guestForm=false;render()},guestLogin(){clr();S.afterLogin=true;S.showLogin=true;S.authMode='in';render()},guestHome(){clr();S.showLogin=false;S.guestForm=false;render()},
+ guestGo(){const v=id=>$(id).value.trim(),pin=v('gPin');run(async()=>{
+  if(!/^[0-9]{4,8}$/.test(pin))throw new Error('PIN phải gồm 4–8 chữ số.');if(pin!==v('gPin2'))throw new Error('Hai mã PIN không khớp.');
+  const r=await fetch(API+'/guest/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({gate_code:S.gate,pin,phone:v('gPhone'),license_plate:v('gPlate'),name:v('gName')})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Không tạo được phiên khách.');
+  const{data,error}=await sb.auth.signInWithPassword({email:j.email,password:j.password});if(error)throw error;
+  try{localStorage.setItem('hikari-pin-'+data.user.id,pin);localStorage.setItem('hikari-guest',JSON.stringify({email:j.email,password:j.password}))}catch(e){}
+  S.savedPin=pin;S.guestForm=false;S.tab='qr';S.pick=true;S.chosen=null;S.wEnd=loc(new Date(Date.now()+864e5))})},
+ authMode(v){S.authMode=v;clr();render()},
+ login(){run(async()=>{const{error}=await sb.auth.signInWithPassword({email:(v=>v.includes('@')?v:v+'@hikari.local')($('aMail').value.trim()),password:$('aPass').value});if(error)throw new Error(error.message==='Invalid login credentials'?'Sai email hoặc mật khẩu.':error.message)})},
+ signup(){run(async()=>{const{data,error}=await sb.auth.signUp({email:$('aMail').value.trim(),password:$('aPass').value,options:{data:{display_name:$('aName').value.trim()}}});if(error)throw error;if(!data.session){S.authMode='in';S.note='Đã đăng ký. Hãy kiểm tra email để xác nhận (nếu được yêu cầu) rồi đăng nhập.'}})},
+ async logout(){await sb.auth.signOut()},
+ tab(t){S.tab=t;clr();S.book=null;if(t==='hist')loadHist();if(t==='acc')loadAcc();if(t==='adm')loadAdm();poll(true);render()},
+ openBook(n){clr();S.book=+n;S.bk={start:loc(new Date()),end:loc(new Date(Date.now()+864e5))};render()},
+ closeBook(){S.book=null;render()},
+ doBook(){const a=new Date($('bkS').value),z=new Date($('bkE').value),spot=S.book;run(async()=>{if(isNaN(a)||isNaN(z)||z<=a)throw new Error('Giờ kết thúc phải sau giờ bắt đầu.');
+  const q=await api('/booking/hold',{spot_number:spot,start_at:a.toISOString(),end_at:z.toISOString()});
+  const hold=q.hold;if(!hold||!hold.hold_id)throw new Error('Backend không trả về mã giữ chỗ hợp lệ.');
+  S.bookingHold={...hold,spot_number:hold.spot_number||spot,start_at:hold.start_at||a.toISOString(),end_at:hold.end_at||z.toISOString()};S.book=null;await confirmHold()})},
+ payHold(){run(confirmHold)},
+
+ wOpen(){clr();S.pick=true;S.chosen=null;S.wEnd=loc(new Date(Date.now()+864e5));render()},
+ wClose(){S.pick=false;render()},wPick(n){S.chosen=+n;render()},
+ wStart(){run(async()=>{const z=new Date($('wEnd').value);if(!S.chosen)throw new Error('Vui lòng chọn ô đỗ.');if(isNaN(z)||z<=new Date())throw new Error('Giờ rời bãi phải sau thời điểm hiện tại.');
+  const q=await api('/booking/hold',{spot_number:S.chosen,start_now:true,end_at:z.toISOString()});const hold=q.hold;
+  if(!hold||!hold.hold_id)throw new Error('Backend không trả về mã giữ chỗ hợp lệ.');
+  S.bookingHold={...hold,spot_number:hold.spot_number||S.chosen};S.pick=false;await confirmHold()})},
+ scan(mode){startScan(mode)},stopScan(){stopScan()},
+ gateManual(){A._gate($('qrIn').value)},spotManual(){A._spot($('qrIn').value)},
+ _gate(code){code=String(code||'').trim();run(async()=>{if(!code)throw new Error('Vui lòng quét hoặc nhập mã QR tại cổng.');const r=await api('/gate/scan',{qr_code:code});S.gatePass=r.gate_pass||'';S.reqId=crypto.randomUUID();S.note='Đã xác nhận đúng QR tại cổng. Nhập mã PIN ở B2.'})},
+ _spot(code){code=String(code||'').trim();run(async()=>{if(!code)throw new Error('Vui lòng quét QR tại đúng ô đã đặt.');await api('/qr/confirm',{qr_code:code});S.note='Đã xác nhận đúng ô đỗ!';await refresh()})},
+ openGate(){const pin=$('pinIn').value.trim();run(async()=>{if(!/^[0-9]{4,8}$/.test(pin))throw new Error('Mã PIN phải gồm 4–8 chữ số.');if(!S.gatePass)throw new Error('Hãy hoàn thành B1 trước.');
+  let r;try{r=await api('/gate/open',{gate_pass:S.gatePass,pin,request_id:S.reqId||crypto.randomUUID()})}catch(e){if(/hết hạn|expired/i.test(e.message)){S.gatePass='';S.autoTried=false}throw e}S.gatePass='';S.autoTried=true;S.note=r.action==='CHECK_IN'?'CHECK-IN thành công! Barie đang mở. Hãy tìm ô đã đặt và quét QR tại ô đó.':'Đã xác thực tại cổng.';await refresh()})},
+ checkout(){const pin=$('pinIn').value.trim();if(!/^[0-9]{4,8}$/.test(pin)){run(async()=>{throw new Error('Mã PIN phải gồm 4–8 chữ số.')});return}S.coPin=pin;$('coFee').textContent=feeText();$('coBox').style.display='flex';$('coBox').querySelector('[data-act="coNo"]').focus()},
+ coNo(){S.coPin='';$('coBox').style.display='none'},
+ coYes(){const pin=S.coPin;if(!pin)return;A.coNo();run(async()=>{await api('/gate/auth',{pin,request_id:crypto.randomUUID()});S.gatePass='';S.note='Thanh toán và CHECK-OUT thành công! Cảm ơn quý khách.';await refresh()})},
+ cancel(){const d=derive();run(async()=>{await api('/cancel',{reservation_id:(d.r&&d.r.id)||(d.s&&d.s.reservation_id)||null,simulation_cancel:true});S.gatePass='';S.note='Đã hủy đặt chỗ.';await refresh()})},
+ report(){run(async()=>{await api('/report/issue',{reason:'Ô đã đặt đang bị chiếm hoặc không thể sử dụng; cần quản lý kiểm tra và hỗ trợ.'});S.note='Đã gửi báo cáo đến quản lý.'})},
+ admLoad(){loadAdm()},
+ admAck(id){run(async()=>{await api('/manager/conflicts/'+id+'/acknowledge',{});await loadAdm(true)})},
+ admResolve(id){const resolution=$('rs-'+id).value.trim(),reason=$('rr-'+id).value.trim();run(async()=>{if(!resolution||reason.length<5)throw new Error('Nhập kết quả xử lý và lý do (từ 5 ký tự).');await api('/manager/conflicts/'+id+'/resolve',{resolution,reason});S.note='Đã lưu kết quả xử lý.';await loadAdm(true)})},
+ admAssign(id){const spot=Number($('as-'+id).value),reason=$('ar-'+id).value.trim();run(async()=>{if(!(spot>=1&&spot<=6)||reason.length<5)throw new Error('Nhập ô 1-6 và lý do (từ 5 ký tự).');await api('/manager/sessions/'+id+'/assign-spot',{spot_number:spot,reason});S.note='Đã xác nhận vị trí ngoại lệ.';await loadAdm(true)})},
+ togglePin(){S.showPin=!S.showPin;render()},
+ savePin(){const p1=$('pin1').value.trim(),p2=$('pin2').value.trim();run(async()=>{if(!/^[0-9]{4,8}$/.test(p1))throw new Error('PIN phải gồm 4–8 chữ số.');if(p1!==p2)throw new Error('Hai mã PIN không khớp.');
+  await api('/profile/pin',{pin:p1,license_plate:$('plate').value,phone:$('phone').value});try{localStorage.setItem('hikari-pin-'+S.user.id,p1)}catch(e){}S.savedPin=p1;S.showPin=true;S.note='Đã lưu PIN và thông tin.';S.prof=await api('/profile');$('pin1').value='';$('pin2').value=''})}
+};
+async function loadHist(){try{S.hist=await api('/history')}catch(e){S.err=e.message}render()}
+async function loadAdm(quiet){try{const[c,x]=await Promise.all([api('/manager/conflicts'),api('/manager/sessions')]);S.adm={conflicts:c.conflicts.filter(k=>k.status!=='RESOLVED'),sessions:x.sessions.filter(k=>k.status!=='COMPLETED')}}catch(e){S.err=e.message}if(!quiet)render()}
+async function loadAcc(){try{S.prof=await api('/profile')}catch(e){S.err=e.message}render()}
+
+/* ---------- Camera QR ---------- */
+let stream=null,scanTimer=null;
+async function startScan(mode){clr();const v=$('vid');try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=stream;await v.play();$('scanner').style.display='flex';
+ const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+ scanTimer=setInterval(()=>{if(!v.videoWidth)return;cv.width=v.videoWidth;cv.height=v.videoHeight;cx.drawImage(v,0,0);const q=jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);
+  if(q&&q.data){stopScan();mode==='gate'?A._gate(q.data):A._spot(q.data)}},300)}
+ catch(e){S.err='Không mở được camera (cần HTTPS hoặc localhost và quyền camera). Hãy nhập mã QR thủ công.';render()}}
+function stopScan(){clearInterval(scanTimer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('scanner').style.display='none'}
+
+/* ---------- Events, polling, start ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act])A[b.dataset.act](b.dataset.arg)});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.chg;if(k==='bk'){S.bk={start:$('bkS').value,end:$('bkE').value};render()}if(k==='w'){S.wEnd=$('wEnd').value;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){if(!S.user)A[S.authMode==='up'?'signup':'login']();else if(e.target.id==='pinIn'){const d=derive().stage;A[d==='PIN'?'openGate':'checkout']()}}});
+let inflight=false;setInterval(()=>{if(S.bookingHold&&!S.busy&&S.tab==='parking')render()},1000);
+async function poll(force){if(!S.user||inflight||S.busy||(!force&&!['parking','qr'].includes(S.tab)))return;if(!['parking','qr'].includes(S.tab))return;inflight=true;try{await refresh();if(/phản hồi chậm/.test(S.err))S.err=''}catch(e){S.err=e.message}inflight=false;const active=document.activeElement;if(!(active&&active.matches('input[type="datetime-local"]')))render()}
+setInterval(()=>poll(false),3000);
+function setUser(u){if(u&&S.afterLogin){S.tab='parking';S.afterLogin=false}else if(u&&S.gate&&!S.tabSet){S.tab='qr'}if(u)S.tabSet=true;S.user=u;S.status=null;S.err='';S.role='';S.adm=null;if(u){api('/profile').then(p=>{S.role=(p.profile&&p.profile.role)||'';render()}).catch(()=>{});try{S.savedPin=localStorage.getItem('hikari-pin-'+u.id)||''}catch(e){S.savedPin=''}poll(true)}render()}
+sb.auth.onAuthStateChange((_ev,s)=>setUser(s&&s.user||null));
+sb.auth.getSession().then(({data})=>setUser(data.session&&data.session.user||null));
+</script></body></html>
